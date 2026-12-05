@@ -1,6 +1,6 @@
 ---
 name: vgc-calc
-description: Pokémon Champions / VGC damage and speed calcs with Smogon's damage calculator. Use whenever a player asks if a Pokémon survives or KOs a hit, how much damage a move does, a Pokémon's Speed (at -1, in Tailwind, with Scarf), what bulk a spread needs, or about a set, item, move or ability in Pokémon Champions or VGC. Works with Showdown pastes and pokepast.es / team-link text.
+description: Pokémon Champions / VGC damage and speed calcs with Smogon's damage calculator, reported like the Showdown calc (KO chance from the attacker's side). Use whenever a player asks if a Pokémon survives or KOs a hit, how much damage a move does, a Pokémon's Speed (at -1, in Tailwind, with Scarf), what bulk a spread needs, or about a set, item, move or ability in Pokémon Champions or VGC. Works with Showdown pastes and pokepast.es / team-link text.
 ---
 
 # VGC calcs
@@ -34,9 +34,17 @@ yourself: always call a tool, and report its numbers.
 
 ## How to answer
 
-- Lead with the answer in one line: "Yes, you always live", "No, it OHKOs 13 times in 16".
-- Then a small table when there are several cases (with / without Veil, Adamant / Jolly, rain / no rain): damage
-  range, % of HP, and the KO result. Keep the rolls out unless asked.
+**Always state the KO chance from the attacker's side, the way the Showdown calc does.** Players read calcs that way.
+Never turn it into a survival chance: write "18.8% chance to OHKO", not "survives 81%".
+
+- Use the tool's `ohko_chance` and Smogon's `description` as they are: exact n/16 rolls, never rounded further.
+  "12.5% chance to OHKO (2/16 rolls)", "guaranteed OHKO", "guaranteed 2HKO", "no OHKO".
+- Lead with the answer in one line, in those words: "No OHKO: 169-201 is 85.7-102%, 12.5% chance to OHKO (2/16)", or
+  "Guaranteed OHKO".
+- Then a small table when there are several cases (with / without Veil, Adamant / Jolly, rain / no rain). Columns:
+  damage range, % of HP, and the KO chance (Smogon's wording). Keep the individual rolls out unless asked.
+- When quoting a whole result, keep Smogon's format: "169-201 (85.7 - 102%) -- 12.5% chance to OHKO".
+- For `min_bulk`, say what the spread prevents: "24 HP: Dire Claw no longer OHKOs (0/16 rolls)".
 - Say what you assumed (natures, items, field) in one short line.
 - For end-of-turn damage (Magma Storm's trap, Life Orb recoil, weather, Grassy Terrain healing) quote the tool's KO
   text, which already includes it.

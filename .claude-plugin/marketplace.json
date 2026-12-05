@@ -1,13 +1,18 @@
 {
   "name": "vgc-calc-claude",
-  "owner": { "name": "Felipe Molino" },
-  "metadata": { "description": "Pokémon Champions / VGC damage calculator for Claude.", "version": "0.1.0" },
+  "owner": {
+    "name": "Felipe Molino"
+  },
+  "metadata": {
+    "description": "Pokémon Champions / VGC damage calculator for Claude.",
+    "version": "0.2.0"
+  },
   "plugins": [
     {
       "name": "vgc-calc",
       "source": "./",
       "description": "Damage, KO chances, Speed and least-bulk calcs for Pokémon Champions / VGC, on Smogon's damage calculator.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity"
     }
   ]
