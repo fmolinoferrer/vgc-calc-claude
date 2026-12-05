@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Known answers (builds dist/index.js first)
+        run: npm test
+      - name: The committed dist/index.js matches the source (the plugin runs it straight from git)
+        run: git diff --exit-code -- dist/ || (echo "Run npm run build and commit dist/index.js" && exit 1)

@@ -1,0 +1,81 @@
+name: Daily calculator update
+# Every day: if Smogon's damage calculator (github.com/smogon/damage-calc) has a new commit, build it, run the known
+# answers, and if they all pass, commit it to main as a new patch version and publish that version to npm.
+# If a known answer breaks, nothing is published and an issue is opened with the log.
+# Run it by hand (Actions > Daily calculator update > Run workflow) with "publish only" to publish the current version.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+    inputs:
+      publish_only:
+        description: "Skip the update check and publish the version on main to npm"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  issues: write
+  id-token: write # npm trusted publishing (no token stored in the repo)
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+
+      - name: Is there a newer Smogon calculator?
+        id: check
+        if: ${{ !inputs.publish_only }}
+        run: |
+          r="$(node scripts/update-calc.mjs --check)"
+          echo "$r"
+          echo "changed=$([[ $r == CHANGED* ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Build it and run the known answers
+        id: update
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -o pipefail
+          node scripts/update-calc.mjs 2>&1 | tee update.log
+          npm run typecheck 2>&1 | tee -a update.log
+          npm test 2>&1 | tee -a update.log
+
+      - name: Commit the new version to main
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          node scripts/bump.mjs patch
+          npm run build
+          v="$(node -p "require('./package.json').version")"
+          sha="$(node -p "require('./vendor/smogon-calc/SOURCE.json').commit.slice(0,7)")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A vendor dist package.json package-lock.json .claude-plugin
+          git commit -m "Smogon calculator ${sha}: v${v}"
+          git tag "v${v}"
+          git push origin HEAD:main --follow-tags
+
+      - name: Publish to npm
+        if: steps.check.outputs.changed == 'true' || inputs.publish_only
+        run: |
+          npm install -g npm@latest
+          if npm publish --provenance --access public; then
+            echo "Published $(node -p "require('./package.json').version")"
+          else
+            echo "::warning::npm publish failed. Until the package's trusted publisher is set up on npmjs.com (README, Maintaining), publish by hand once with npm publish."
+          fi
+
+      - name: Open an issue when the update breaks a known answer
+        if: failure() && steps.update.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git ls-remote https://github.com/smogon/damage-calc refs/heads/master | cut -c1-7)"
+          { echo "The daily update to Smogon calculator \`${sha}\` broke a known answer, so nothing was published."; echo; echo '```'; tail -n 80 update.log; echo '```'; echo; echo "If Smogon changed a mechanic on purpose, update test/known-answers.test.mjs and re-run the workflow."; } > body.md
+          gh issue create --title "Calculator update ${sha} failed the known answers" --body-file body.md

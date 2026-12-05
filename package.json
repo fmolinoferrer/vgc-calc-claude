@@ -1,0 +1,28 @@
+{
+  "name": "vgc-calc-claude",
+  "version": "0.1.0",
+  "description": "Pokémon Champions / VGC damage calculator inside Claude (MCP server + skill), built from Smogon's damage calculator on GitHub and updated automatically.",
+  "type": "module",
+  "bin": { "vgc-calc-claude": "dist/index.js" },
+  "main": "dist/index.js",
+  "files": ["dist", "vendor/smogon-calc/LICENSE", "vendor/smogon-calc/SOURCE.json", "README.md", "README.es.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "update-calc": "node scripts/update-calc.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "zod": "^3.25.0"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["pokemon", "vgc", "pokemon-champions", "damage-calculator", "mcp", "claude", "smogon"],
+  "repository": { "type": "git", "url": "git+https://github.com/fmolinoferrer/vgc-calc-claude.git" },
+  "author": "Felipe Molino",
+  "license": "MIT"
+}

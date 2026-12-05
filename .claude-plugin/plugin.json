@@ -1,0 +1,27 @@
+{
+  "name": "vgc-calc",
+  "version": "0.1.0",
+  "description": "Pokémon Champions / VGC damage calculator inside Claude: damage, KO chances, Speed, and the least bulk to survive, on Smogon's damage calculator built from GitHub and updated daily.",
+  "author": {
+    "name": "Felipe Molino",
+    "url": "https://github.com/fmolinoferrer"
+  },
+  "homepage": "https://github.com/fmolinoferrer/vgc-calc-claude",
+  "repository": "https://github.com/fmolinoferrer/vgc-calc-claude",
+  "license": "MIT",
+  "keywords": [
+    "pokemon",
+    "vgc",
+    "pokemon-champions",
+    "damage-calculator",
+    "smogon"
+  ],
+  "mcpServers": {
+    "vgc-calc": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/index.js"
+      ]
+    }
+  }
+}
