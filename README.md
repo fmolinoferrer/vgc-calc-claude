@@ -11,7 +11,8 @@ Ask Claude your Pokémon Champions / VGC calcs in plain words and get the real n
 > How much HP does my Life Orb Rillaboom need to always live Grassy Seed Sneasler's Dire Claw?
 
 Claude answers with damage ranges, the KO chance (end-of-turn damage included), Speed tables, and the least bulk a
-spread needs. It uses **Smogon's damage calculator** (the one behind the Showdown calc) in Pokémon Champions mode:
+spread needs. Results read like the Showdown calc, from the attacker's side:
+`169-201 (85.7 - 102%) -- 12.5% chance to OHKO`, "guaranteed OHKO", "guaranteed 2HKO", with exact rolls out of 16. It uses **Smogon's damage calculator** (the one behind the Showdown calc) in Pokémon Champions mode:
 level 50, stat points 0–32, doubles by default.
 
 **Always current.** Smogon adds new formats on GitHub weeks before they reach npm. This project builds the
@@ -53,7 +54,7 @@ Optional: to get the same answer style as Claude Code, zip the `skills/vgc-calc`
 
 | Tool | What it answers |
 |---|---|
-| `damage` | Damage of one move: range, % of HP, all 16 rolls, how many rolls OHKO, the KO chance text. Weather, terrain, Aurora Veil / screens, Helping Hand, Intimidate (`boosts`), crits, multi-hit moves. |
+| `damage` | Damage of one move: range, % of HP, all 16 rolls, and the KO chance as the Showdown calc says it ("12.5% chance to OHKO (2/16 rolls)", "guaranteed OHKO"). Weather, terrain, Aurora Veil / screens, Helping Hand, Intimidate (`boosts`), crits, multi-hit moves. |
 | `speed` | Speed at −1 / 0 / +1 / +2 (or any stages), with and without Tailwind, including Choice Scarf, paralysis and weather abilities. Compares against other Speeds. |
 | `min_bulk` | The cheapest HP / Def / SpD stat points that survive a list of attacks (guaranteed, or with some KO rolls allowed). |
 | `lookup` | A Pokémon's types, base stats, abilities and Mega formes, or a move, item or ability, as Champions has it. |

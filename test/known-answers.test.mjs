@@ -49,13 +49,16 @@ test("Choice Band counts: Adamant Band Basculegion Wave Crash vs Bold 31 HP / 5 
   assert.equal(r.damage.max, 302);
   assert.match(r.description, /Choice Band/);
   assert.equal(r.defender_hp, 197);
+  assert.equal(r.ohko_chance, "guaranteed OHKO");
 });
 
-test("Aurora Veil in doubles: the same hit is 169-201, 2 of 16 rolls KO", async () => {
+test("Aurora Veil in doubles: the same hit is 169-201, 12.5% chance to OHKO (2/16), Showdown wording", async () => {
   const r = await call("damage", { attacker: BASCULEGION("Adamant"), defender: HEATRAN, move: "Wave Crash", field: { defender_side: { aurora_veil: true } } });
   assert.equal(r.damage.min, 169);
   assert.equal(r.damage.max, 201);
   assert.equal(r.ohko_rolls, "2/16");
+  assert.equal(r.ohko_chance, "12.5% chance to OHKO (2/16 rolls)");
+  assert.match(r.description, /169-201 \(85\.7 - 102%\) -- 12\.5% chance to OHKO/);
 });
 
 test("A paste with a Mega stone: Mega Froslass, Magma Storm from Life Orb Heatran in Snow is 195-229", async () => {
@@ -84,6 +87,7 @@ test("min_bulk: Rillaboom needs 24 HP to always live Grassy Seed Sneasler's Dire
   assert.equal(r.found, true);
   assert.equal(r.options[0].hp, 24);
   assert.equal(r.options[0].def, 0);
+  assert.equal(r.options[0].worst_ohko_chance, "no OHKO");
 });
 
 test("unknown names come back as a readable error with suggestions", async () => {

@@ -47893,6 +47893,11 @@ function buildField(f = {}, swap = false) {
     defenderSide: swap ? atk : def
   });
 }
+function ohkoChance(n, of) {
+  if (n >= of) return "guaranteed OHKO";
+  if (n <= 0) return "no OHKO";
+  return `${Math.round(n / of * 1e3) / 10}% chance to OHKO (${n}/${of} rolls)`;
+}
 function rolls(d) {
   if (typeof d === "number") return [d];
   if (Array.isArray(d[0])) {
@@ -47926,6 +47931,7 @@ function damage(i) {
     defender_hp: hp,
     defender_current_hp: startHP,
     ohko_rolls: `${r.filter((x) => x >= startHP).length}/${r.length}`,
+    ohko_chance: ohkoChance(r.filter((x) => x >= startHP).length, r.length),
     ko: ko.text ?? "",
     attacker: { set: a.summary, stats: a.mon.stats },
     defender: { set: d.summary, stats: d.mon.stats },
@@ -47999,13 +48005,14 @@ function minBulk(i) {
     if (df === null || sd === null) continue;
     const total = hp + df + sd;
     if (total > budget) continue;
-    options.push({ hp, def: df, spd: sd, total, worst_ko_rolls: kos(hp, df, sd, atks) });
+    const worst = kos(hp, df, sd, atks);
+    options.push({ hp, def: df, spd: sd, total, worst_ko_rolls: worst, worst_ohko_chance: ohkoChance(worst, 16) });
   }
   options.sort((a, b) => a.total - b.total || b.hp - a.hp);
   const best = options.slice(0, i.max_options ?? 5).map((o) => ({ ...o, left_over: budget - o.total }));
   return {
     defender: base.summary,
-    rule: allowKO ? `at most ${allowKO} of 16 rolls may KO` : "no roll may KO (guaranteed survival)",
+    rule: allowKO ? `the hardest hit may OHKO on at most ${allowKO}/16 rolls (${ohkoChance(allowKO, 16)})` : "no hit may OHKO on any roll",
     budget_for_hp_def_spd: budget,
     attacks: atks.map((x) => `${x.a.summary} \u2014 ${x.mv.name} (hits ${x.def === "def" ? "Def" : "SpD"})`),
     options: best,
@@ -48026,7 +48033,7 @@ function lookup(kind, name) {
 }
 
 // src/server.ts
-var VERSION = true ? "0.1.0" : "dev";
+var VERSION = true ? "0.2.0" : "dev";
 var CALC_SOURCE = typeof define_CALC_SOURCE_default === "object" ? define_CALC_SOURCE_default : { commit: "dev", committedAt: "", subject: "" };
 var ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
 var fail = (err) => ({
@@ -48096,7 +48103,7 @@ function createServer() {
   const ro = { readOnlyHint: true, openWorldHint: false };
   server.registerTool("damage", {
     title: "Damage calc (Pok\xE9mon Champions / VGC)",
-    description: "Damage of one move from an attacker to a defender with Smogon's damage calculator in Pok\xE9mon Champions mode (level 50, stat points 0-32). Returns the range, % of HP, all 16 rolls, how many rolls OHKO, the KO chance text (end-of-turn damage such as Magma Storm's trap, Life Orb or weather included), both sides' stats, and notes on anything assumed or ignored (an item not in the data, a default ability). Doubles by default.",
+    description: "Damage of one move from an attacker to a defender with Smogon's damage calculator in Pok\xE9mon Champions mode (level 50, stat points 0-32). Returns the range, % of HP, all 16 rolls, and the KO chance from the attacker's side as the Showdown calc says it: ohko_chance ('12.5% chance to OHKO (2/16 rolls)', 'guaranteed OHKO', 'no OHKO') and Smogon's description ('169-201 (85.7 - 102%) -- 12.5% chance to OHKO', including 2HKO and the KO text with end-of-turn damage such as Magma Storm's trap, Life Orb or weather), both sides' stats, and notes on anything assumed or ignored (an item not in the data, a default ability). Doubles by default.",
     inputSchema: { attacker: set, defender: set, move: external_exports.string(), critical: external_exports.boolean().optional(), hits: external_exports.number().int().min(1).max(10).optional().describe("Hits of a multi-hit move"), field: field.optional() },
     annotations: ro
   }, wrap(damage));
@@ -48108,7 +48115,7 @@ function createServer() {
   }, wrap(speed));
   server.registerTool("min_bulk", {
     title: "Least bulk that survives",
-    description: "Searches the cheapest HP / Def / SpD stat points (Champions, 66 total) for the defender to survive every listed attack on its own from full HP. The defender's other stat points (Atk, SpA, Spe) are kept as given. survive: 'guaranteed' (default, no roll KOs) or the number of the 16 rolls allowed to KO. Returns the cheapest options.",
+    description: "Searches the cheapest HP / Def / SpD stat points (Champions, 66 total) for the defender to survive every listed attack on its own from full HP. The defender's other stat points (Atk, SpA, Spe) are kept as given. survive: 'guaranteed' (default: no attack can OHKO on any roll) or the number of the 16 rolls each attack may OHKO on. Returns the cheapest options, each with the worst attack's OHKO chance (worst_ohko_chance).",
     inputSchema: {
       defender: set,
       attacks: external_exports.array(external_exports.object({ attacker: set, move: external_exports.string(), critical: external_exports.boolean().optional(), field: field.optional() })).min(1).max(6),

@@ -37,6 +37,13 @@ export function buildField(f: FieldInput = {}, swap = false) {
   } as never);
 }
 
+/** KO chance from the attacker's side, the way the Showdown calc says it: "12.5% chance to OHKO (2/16 rolls)". */
+export function ohkoChance(n: number, of: number): string {
+  if (n >= of) return "guaranteed OHKO";
+  if (n <= 0) return "no OHKO";
+  return `${Math.round((n / of) * 1000) / 10}% chance to OHKO (${n}/${of} rolls)`;
+}
+
 /** The 16 damage rolls as totals (multi-hit moves add their hits roll by roll). */
 export function rolls(d: number | number[] | number[][]): number[] {
   if (typeof d === "number") return [d];
@@ -69,6 +76,7 @@ export function damage(i: DamageInput) {
     defender_hp: hp,
     defender_current_hp: startHP,
     ohko_rolls: `${r.filter((x) => x >= startHP).length}/${r.length}`,
+    ohko_chance: ohkoChance(r.filter((x) => x >= startHP).length, r.length),
     ko: ko.text ?? "",
     attacker: { set: a.summary, stats: a.mon.stats },
     defender: { set: d.summary, stats: d.mon.stats },
@@ -139,7 +147,7 @@ export function minBulk(i: BulkInput) {
   };
   const phys = atks.filter((x) => x.def === "def"), spec = atks.filter((x) => x.def === "spd");
   const can = new Set(i.search?.length ? i.search : ["hp", "def", "spd"]);
-  const options: { hp: number; def: number; spd: number; total: number; worst_ko_rolls: number }[] = [];
+  const options: { hp: number; def: number; spd: number; total: number; worst_ko_rolls: number; worst_ohko_chance?: string }[] = [];
   const hps = can.has("hp") ? Array.from({ length: 33 }, (_, n) => n) : [given.hp ?? 0];
   for (const hp of hps) {
     const least = (list: typeof atks, which: "def" | "spd") => {
@@ -153,13 +161,14 @@ export function minBulk(i: BulkInput) {
     if (df === null || sd === null) continue;
     const total = hp + df + sd;
     if (total > budget) continue;
-    options.push({ hp, def: df, spd: sd, total, worst_ko_rolls: kos(hp, df, sd, atks) });
+    const worst = kos(hp, df, sd, atks);
+    options.push({ hp, def: df, spd: sd, total, worst_ko_rolls: worst, worst_ohko_chance: ohkoChance(worst, 16) });
   }
   options.sort((a, b) => a.total - b.total || b.hp - a.hp);
   const best = options.slice(0, i.max_options ?? 5).map((o) => ({ ...o, left_over: budget - o.total }));
   return {
     defender: base.summary,
-    rule: allowKO ? `at most ${allowKO} of 16 rolls may KO` : "no roll may KO (guaranteed survival)",
+    rule: allowKO ? `the hardest hit may OHKO on at most ${allowKO}/16 rolls (${ohkoChance(allowKO, 16)})` : "no hit may OHKO on any roll",
     budget_for_hp_def_spd: budget,
     attacks: atks.map((x) => `${x.a.summary} — ${x.mv.name} (hits ${x.def === "def" ? "Def" : "SpD"})`),
     options: best,

@@ -62,8 +62,10 @@ export function createServer(): McpServer {
   server.registerTool("damage", {
     title: "Damage calc (Pokémon Champions / VGC)",
     description: "Damage of one move from an attacker to a defender with Smogon's damage calculator in Pokémon Champions mode " +
-      "(level 50, stat points 0-32). Returns the range, % of HP, all 16 rolls, how many rolls OHKO, the KO chance text " +
-      "(end-of-turn damage such as Magma Storm's trap, Life Orb or weather included), both sides' stats, and notes on " +
+      "(level 50, stat points 0-32). Returns the range, % of HP, all 16 rolls, and the KO chance from the attacker's side as the " +
+      "Showdown calc says it: ohko_chance ('12.5% chance to OHKO (2/16 rolls)', 'guaranteed OHKO', 'no OHKO') and Smogon's " +
+      "description ('169-201 (85.7 - 102%) -- 12.5% chance to OHKO', including 2HKO and the KO text " +
+      "with end-of-turn damage such as Magma Storm's trap, Life Orb or weather), both sides' stats, and notes on " +
       "anything assumed or ignored (an item not in the data, a default ability). Doubles by default.",
     inputSchema: { attacker: set, defender: set, move: z.string(), critical: z.boolean().optional(), hits: z.number().int().min(1).max(10).optional().describe("Hits of a multi-hit move"), field: field.optional() },
     annotations: ro,
@@ -82,7 +84,8 @@ export function createServer(): McpServer {
     title: "Least bulk that survives",
     description: "Searches the cheapest HP / Def / SpD stat points (Champions, 66 total) for the defender to survive every listed " +
       "attack on its own from full HP. The defender's other stat points (Atk, SpA, Spe) are kept as given. survive: " +
-      "'guaranteed' (default, no roll KOs) or the number of the 16 rolls allowed to KO. Returns the cheapest options.",
+      "'guaranteed' (default: no attack can OHKO on any roll) or the number of the 16 rolls each attack may OHKO on. " +
+      "Returns the cheapest options, each with the worst attack's OHKO chance (worst_ohko_chance).",
     inputSchema: {
       defender: set,
       attacks: z.array(z.object({ attacker: set, move: z.string(), critical: z.boolean().optional(), field: field.optional() })).min(1).max(6),
