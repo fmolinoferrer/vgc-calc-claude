@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/smogon/damage-calc",
   "folder": "calc",
-  "commit": "70dfff311e16ec61a71c6d1cbf315b5e7cfb1a8b",
+  "commit": "de15a7ab1948a71a2c4f3c91137a7d91c6283426",
   "commitSubject": "Update sets",
-  "committedAt": "2026-12-05T04:31:27Z",
+  "committedAt": "2026-12-08T08:21:03Z",
   "packageVersion": "0.12.0",
   "license": "MIT",
-  "builtAt": "2026-12-05T19:48:24.677Z"
+  "builtAt": "2026-12-08T18:47:34.531Z"
 }

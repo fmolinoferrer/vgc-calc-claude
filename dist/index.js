@@ -37,7 +37,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_CALC_SOURCE_default;
 var init_define_CALC_SOURCE = __esm({
   "<define:__CALC_SOURCE__>"() {
-    define_CALC_SOURCE_default = { commit: "70dfff311e16ec61a71c6d1cbf315b5e7cfb1a8b", committedAt: "2026-12-05T04:31:27Z", subject: "Update sets" };
+    define_CALC_SOURCE_default = { commit: "de15a7ab1948a71a2c4f3c91137a7d91c6283426", committedAt: "2026-12-08T08:21:03Z", subject: "Update sets" };
   }
 });
 
@@ -30315,31 +30315,34 @@ var require_gen4 = __commonJS({
         desc.attackerAbility = attacker.ability;
       }
       var isGhostRevealed = attacker.hasAbility("Scrappy") || field2.defenderSide.isForesight;
-      var typeEffectivenessPrecedenceRules = [
-        "Normal",
-        "Fire",
-        "Water",
-        "Electric",
-        "Grass",
-        "Ice",
-        "Fighting",
-        "Poison",
-        "Ground",
-        "Flying",
-        "Psychic",
-        "Bug",
-        "Rock",
-        "Ghost",
-        "Dragon",
-        "Dark",
-        "Steel"
-      ];
+      function getTypePrecedence(type) {
+        if (move.hasType("Ice") && type === "Fire" || move.hasType("Normal", "Fighting", "Ghost") && type === "Ghost") {
+          return 17;
+        }
+        return [
+          "Normal",
+          "Fire",
+          "Water",
+          "Electric",
+          "Grass",
+          "Ice",
+          "Fighting",
+          "Poison",
+          "Ground",
+          "Flying",
+          "Psychic",
+          "Bug",
+          "Rock",
+          "Ghost",
+          "Dragon",
+          "Dark",
+          "Steel"
+        ].indexOf(type);
+      }
       var firstDefenderType = defender.types[0];
       var secondDefenderType = defender.types[1];
       if (secondDefenderType && firstDefenderType !== secondDefenderType) {
-        var firstTypePrecedence = typeEffectivenessPrecedenceRules.indexOf(firstDefenderType);
-        var secondTypePrecedence = typeEffectivenessPrecedenceRules.indexOf(secondDefenderType);
-        if (firstTypePrecedence > secondTypePrecedence) {
+        if (getTypePrecedence(firstDefenderType) > getTypePrecedence(secondDefenderType)) {
           _a = __read([secondDefenderType, firstDefenderType], 2), firstDefenderType = _a[0], secondDefenderType = _a[1];
         }
       }
@@ -48033,7 +48036,7 @@ function lookup(kind, name) {
 }
 
 // src/server.ts
-var VERSION = true ? "0.2.0" : "dev";
+var VERSION = true ? "0.2.1" : "dev";
 var CALC_SOURCE = typeof define_CALC_SOURCE_default === "object" ? define_CALC_SOURCE_default : { commit: "dev", committedAt: "", subject: "" };
 var ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
 var fail = (err) => ({

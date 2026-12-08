@@ -1,6 +1,6 @@
 {
   "name": "vgc-calc-claude",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Pokémon Champions / VGC damage calculator inside Claude (MCP server + skill), built from Smogon's damage calculator on GitHub and updated automatically.",
   "type": "module",
   "bin": {
