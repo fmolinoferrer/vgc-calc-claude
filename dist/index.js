@@ -37,7 +37,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_CALC_SOURCE_default;
 var init_define_CALC_SOURCE = __esm({
   "<define:__CALC_SOURCE__>"() {
-    define_CALC_SOURCE_default = { commit: "230fa2d72c63cfc83525f9385b1758d6533bf87d", committedAt: "2026-12-11T12:09:43Z", subject: "Update sets" };
+    define_CALC_SOURCE_default = { commit: "99d995322262893cbf841b7e11b05c273ea2c807", committedAt: "2026-12-12T18:50:05Z", subject: "Update sets" };
   }
 });
 
@@ -27504,22 +27504,29 @@ var require_util3 = __commonJS({
     exports.checkTeraformZero = checkTeraformZero;
     function checkForecast(pokemon, weather) {
       if (pokemon.hasAbility("Forecast") && pokemon.named("Castform")) {
+        var id = void 0;
         switch (weather) {
           case "Sun":
           case "Harsh Sunshine":
-            pokemon.types = ["Fire"];
+            id = (0, util_1.toID)("Castform-Sunny");
             break;
           case "Rain":
           case "Heavy Rain":
-            pokemon.types = ["Water"];
+            id = (0, util_1.toID)("Castform-Rainy");
             break;
           case "Hail":
           case "Snow":
-            pokemon.types = ["Ice"];
+            id = (0, util_1.toID)("Castform-Snowy");
             break;
           default:
-            pokemon.types = ["Normal"];
+            id = (0, util_1.toID)("Castform");
         }
+        var species = pokemon.gen.species.get(id);
+        if (!species || species.id === pokemon.species.id)
+          return;
+        pokemon.species = species;
+        pokemon.types = species.types;
+        pokemon.name = species.name;
       }
     }
     exports.checkForecast = checkForecast;
@@ -28571,6 +28578,9 @@ var require_desc = __commonJS({
       if (description.isSwordOfRuin) {
         output += "Sword of Ruin ";
       }
+      if (description.attackerAbility !== "Libero" && description.attackerAbility !== "Protean") {
+        output = appendIfSet(output, getOverriddenTypes(attacker));
+      }
       output += description.attackerName + " ";
       if (description.isHelpingHand) {
         output += "Helping Hand ";
@@ -28642,6 +28652,7 @@ var require_desc = __commonJS({
       if (description.defenderTera) {
         output += "Tera ".concat(description.defenderTera, " ");
       }
+      output = appendIfSet(output, getOverriddenTypes(defender));
       output += description.defenderName;
       if (description.weather && description.terrain) {
         output += " in " + description.weather + " and " + description.terrain + " Terrain";
@@ -28700,6 +28711,19 @@ var require_desc = __commonJS({
         }
         return text + "and " + arr[arr.length - 1];
       }
+    }
+    function getOverriddenTypes(pokemon) {
+      var _a, _b;
+      var expect = (_b = (_a = pokemon.gen.species.get(pokemon.species.id)) === null || _a === void 0 ? void 0 : _a.types) === null || _b === void 0 ? void 0 : _b.filter(Boolean);
+      if (!expect)
+        return void 0;
+      var actual = pokemon.species.types.filter(Boolean);
+      if (expect.length !== actual.length || actual.some(function(t, i) {
+        return t !== expect[i];
+      })) {
+        return "".concat(actual.join("/"), "-type");
+      }
+      return void 0;
     }
     function appendIfSet(str, toAppend) {
       return toAppend ? "".concat(str).concat(toAppend, " ") : str;
@@ -31579,7 +31603,10 @@ var require_gen789 = __commonJS({
         result.damage = damage_1;
         return result;
       }
-      var defenderAbilityIgnored = defender.hasAbility("Armor Tail", "Aroma Veil", "Aura Break", "Battle Armor", "Big Pecks", "Bulletproof", "Clear Body", "Contrary", "Damp", "Dazzling", "Disguise", "Dry Skin", "Earth Eater", "Eelevate", "Filter", "Flash Fire", "Flower Gift", "Flower Veil", "Fluffy", "Friend Guard", "Fur Coat", "Good as Gold", "Grass Pelt", "Guard Dog", "Heatproof", "Heavy Metal", "Hyper Cutter", "Ice Face", "Ice Scales", "Illuminate", "Immunity", "Inner Focus", "Insomnia", "Keen Eye", "Leaf Guard", "Levitate", "Light Metal", "Lightning Rod", "Limber", "Magic Bounce", "Magma Armor", "Marvel Scale", "Mind's Eye", "Mirror Armor", "Motor Drive", "Multiscale", "Oblivious", "Overcoat", "Own Tempo", "Pastel Veil", "Punk Rock", "Purifying Salt", "Queenly Majesty", "Sand Veil", "Sap Sipper", "Shell Armor", "Shield Dust", "Simple", "Snow Cloak", "Solid Rock", "Soundproof", "Sticky Hold", "Storm Drain", "Sturdy", "Suction Cups", "Sweet Veil", "Tangled Feet", "Telepathy", "Tera Shell", "Thermal Exchange", "Thick Fat", "Unaware", "Vital Spirit", "Volt Absorb", "Water Absorb", "Water Bubble", "Water Veil", "Well-Baked Body", "White Smoke", "Wind Rider", "Wonder Guard", "Wonder Skin");
+      var hasBreakableAbility = function(pokemon) {
+        return pokemon.hasAbility("Armor Tail", "Aroma Veil", "Aura Break", "Battle Armor", "Big Pecks", "Bulletproof", "Clear Body", "Contrary", "Damp", "Dazzling", "Disguise", "Dry Skin", "Earth Eater", "Eelevate", "Filter", "Flash Fire", "Flower Gift", "Flower Veil", "Fluffy", "Friend Guard", "Fur Coat", "Good as Gold", "Grass Pelt", "Guard Dog", "Heatproof", "Heavy Metal", "Hyper Cutter", "Ice Face", "Ice Scales", "Illuminate", "Immunity", "Inner Focus", "Insomnia", "Keen Eye", "Leaf Guard", "Levitate", "Light Metal", "Lightning Rod", "Limber", "Magic Bounce", "Magma Armor", "Marvel Scale", "Mind's Eye", "Mirror Armor", "Motor Drive", "Multiscale", "Oblivious", "Overcoat", "Own Tempo", "Pastel Veil", "Punk Rock", "Purifying Salt", "Queenly Majesty", "Sand Veil", "Sap Sipper", "Shell Armor", "Shield Dust", "Simple", "Snow Cloak", "Solid Rock", "Soundproof", "Sticky Hold", "Storm Drain", "Sturdy", "Suction Cups", "Sweet Veil", "Tangled Feet", "Telepathy", "Tera Shell", "Thermal Exchange", "Thick Fat", "Unaware", "Vital Spirit", "Volt Absorb", "Water Absorb", "Water Bubble", "Water Veil", "Well-Baked Body", "White Smoke", "Wind Rider", "Wonder Guard", "Wonder Skin");
+      };
+      var defenderAbilityIgnored = hasBreakableAbility(defender);
       var attackerIgnoresAbility = attacker.hasAbility("Mold Breaker", "Teravolt", "Turboblaze");
       var moveIgnoresAbility = move.named("G-Max Drum Solo", "G-Max Fire Ball", "G-Max Hydrosnipe", "Light That Burns the Sky", "Menacing Moonraze Maelstrom", "Moongeist Beam", "Photon Geyser", "Searing Sunraze Smash", "Sunsteel Strike");
       if (defenderAbilityIgnored && (attackerIgnoresAbility || moveIgnoresAbility)) {
@@ -31590,6 +31617,9 @@ var require_gen789 = __commonJS({
         } else {
           defender.ability = "";
         }
+      }
+      if (gen.num <= 7 && (attackerIgnoresAbility || moveIgnoresAbility) && hasBreakableAbility(attacker)) {
+        attacker.ability = "";
       }
       var ignoresNeutralizingGas = [
         "As One (Glastrier)",
@@ -48036,7 +48066,7 @@ function lookup(kind, name) {
 }
 
 // src/server.ts
-var VERSION = true ? "0.2.2" : "dev";
+var VERSION = true ? "0.2.3" : "dev";
 var CALC_SOURCE = typeof define_CALC_SOURCE_default === "object" ? define_CALC_SOURCE_default : { commit: "dev", committedAt: "", subject: "" };
 var ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
 var fail = (err) => ({
