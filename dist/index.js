@@ -37,7 +37,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_CALC_SOURCE_default;
 var init_define_CALC_SOURCE = __esm({
   "<define:__CALC_SOURCE__>"() {
-    define_CALC_SOURCE_default = { commit: "89ac6e1779453e523c7c326a3bd2e391560c7c65", committedAt: "2026-12-14T10:53:10Z", subject: "Update sets" };
+    define_CALC_SOURCE_default = { commit: "759b07a0d040c3ab1fd6564ba6129efe899be42c", committedAt: "2026-12-15T22:43:19+03:00", subject: "Fix omniboosts" };
   }
 });
 
@@ -48066,7 +48066,7 @@ function lookup(kind, name) {
 }
 
 // src/server.ts
-var VERSION = true ? "0.2.4" : "dev";
+var VERSION = true ? "0.2.5" : "dev";
 var CALC_SOURCE = typeof define_CALC_SOURCE_default === "object" ? define_CALC_SOURCE_default : { commit: "dev", committedAt: "", subject: "" };
 var ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
 var fail = (err) => ({
