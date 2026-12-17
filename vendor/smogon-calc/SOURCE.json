@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/smogon/damage-calc",
   "folder": "calc",
-  "commit": "759b07a0d040c3ab1fd6564ba6129efe899be42c",
-  "commitSubject": "Fix omniboosts",
-  "committedAt": "2026-12-15T22:43:19+03:00",
+  "commit": "0e9ac23b56db87c1ec688a192560b985632fce94",
+  "commitSubject": "Update sets",
+  "committedAt": "2026-12-17T03:22:01Z",
   "packageVersion": "0.12.0",
   "license": "MIT",
-  "builtAt": "2026-12-16T02:28:48.442Z"
+  "builtAt": "2026-12-17T13:27:47.031Z"
 }
