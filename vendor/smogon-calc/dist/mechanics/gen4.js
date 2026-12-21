@@ -200,17 +200,6 @@ function calculateDPP(gen, attacker, defender, move, field) {
         filterMod = 0.75;
         desc.defenderAbility = defender.ability;
     }
-    var metronomeMod = 1;
-    if (attacker.hasItem('Metronome') && move.timesUsedWithMetronome >= 1) {
-        var timesUsedWithMetronome = Math.floor(move.timesUsedWithMetronome);
-        if (timesUsedWithMetronome <= 9) {
-            metronomeMod = 1 + 0.1 * timesUsedWithMetronome;
-        }
-        else {
-            metronomeMod = 2;
-        }
-        desc.attackerItem = attacker.item;
-    }
     var ebeltMod = 1;
     if (attacker.hasItem('Expert Belt') && typeEffectiveness > 1) {
         ebeltMod = 1.2;
@@ -235,7 +224,6 @@ function calculateDPP(gen, attacker, defender, move, field) {
         damage[i] = Math.floor(damage[i] * type2Effectiveness);
         damage[i] = Math.floor(damage[i] * filterMod);
         damage[i] = Math.floor(damage[i] * ebeltMod);
-        damage[i] = Math.floor(damage[i] * metronomeMod);
         damage[i] = Math.floor(damage[i] * tintedMod);
         damage[i] = Math.floor(damage[i] * berryMod);
         damage[i] = Math.max(1, damage[i]);
@@ -274,7 +262,6 @@ function calculateDPP(gen, attacker, defender, move, field) {
                 newFinalDamage = Math.floor(newFinalDamage * type2Effectiveness);
                 newFinalDamage = Math.floor(newFinalDamage * filterMod);
                 newFinalDamage = Math.floor(newFinalDamage * ebeltMod);
-                newFinalDamage = Math.floor(newFinalDamage * metronomeMod);
                 newFinalDamage = Math.floor(newFinalDamage * tintedMod);
                 newFinalDamage = Math.max(1, newFinalDamage);
                 damageArray[i] = newFinalDamage;
@@ -616,6 +603,15 @@ function calculateFinalModsDPP(baseDamage, attacker, move, field, desc, isCritic
     }
     if (attacker.hasItem('Life Orb')) {
         baseDamage = Math.floor(baseDamage * 1.3);
+        desc.attackerItem = attacker.item;
+    }
+    if (attacker.hasItem('Metronome') && move.timesUsedWithMetronome >= 1) {
+        var timesUsedWithMetronome = Math.floor(move.timesUsedWithMetronome);
+        var metronomeMult = 2;
+        if (timesUsedWithMetronome <= 9) {
+            metronomeMult = 1 + 0.1 * timesUsedWithMetronome;
+        }
+        baseDamage = Math.floor(baseDamage * metronomeMult);
         desc.attackerItem = attacker.item;
     }
     return baseDamage;

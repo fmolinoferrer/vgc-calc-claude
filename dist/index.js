@@ -37,7 +37,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var define_CALC_SOURCE_default;
 var init_define_CALC_SOURCE = __esm({
   "<define:__CALC_SOURCE__>"() {
-    define_CALC_SOURCE_default = { commit: "0aba2bafa921411820a15047e78891d51ee91bd6", committedAt: "2026-12-20T02:02:10Z", subject: "Update sets" };
+    define_CALC_SOURCE_default = { commit: "91e207f2a7f646aa1f3d83053c48431aec062a2a", committedAt: "2026-12-21T04:28:31+03:00", subject: "UI: Remodel weather and terrain (#875)" };
   }
 });
 
@@ -30426,16 +30426,6 @@ var require_gen4 = __commonJS({
         filterMod = 0.75;
         desc.defenderAbility = defender.ability;
       }
-      var metronomeMod = 1;
-      if (attacker.hasItem("Metronome") && move.timesUsedWithMetronome >= 1) {
-        var timesUsedWithMetronome = Math.floor(move.timesUsedWithMetronome);
-        if (timesUsedWithMetronome <= 9) {
-          metronomeMod = 1 + 0.1 * timesUsedWithMetronome;
-        } else {
-          metronomeMod = 2;
-        }
-        desc.attackerItem = attacker.item;
-      }
       var ebeltMod = 1;
       if (attacker.hasItem("Expert Belt") && typeEffectiveness > 1) {
         ebeltMod = 1.2;
@@ -30459,7 +30449,6 @@ var require_gen4 = __commonJS({
         damage2[i] = Math.floor(damage2[i] * type2Effectiveness);
         damage2[i] = Math.floor(damage2[i] * filterMod);
         damage2[i] = Math.floor(damage2[i] * ebeltMod);
-        damage2[i] = Math.floor(damage2[i] * metronomeMod);
         damage2[i] = Math.floor(damage2[i] * tintedMod);
         damage2[i] = Math.floor(damage2[i] * berryMod);
         damage2[i] = Math.max(1, damage2[i]);
@@ -30497,7 +30486,6 @@ var require_gen4 = __commonJS({
             newFinalDamage = Math.floor(newFinalDamage * type2Effectiveness);
             newFinalDamage = Math.floor(newFinalDamage * filterMod);
             newFinalDamage = Math.floor(newFinalDamage * ebeltMod);
-            newFinalDamage = Math.floor(newFinalDamage * metronomeMod);
             newFinalDamage = Math.floor(newFinalDamage * tintedMod);
             newFinalDamage = Math.max(1, newFinalDamage);
             damageArray[i] = newFinalDamage;
@@ -30798,6 +30786,15 @@ var require_gen4 = __commonJS({
       }
       if (attacker.hasItem("Life Orb")) {
         baseDamage = Math.floor(baseDamage * 1.3);
+        desc.attackerItem = attacker.item;
+      }
+      if (attacker.hasItem("Metronome") && move.timesUsedWithMetronome >= 1) {
+        var timesUsedWithMetronome = Math.floor(move.timesUsedWithMetronome);
+        var metronomeMult = 2;
+        if (timesUsedWithMetronome <= 9) {
+          metronomeMult = 1 + 0.1 * timesUsedWithMetronome;
+        }
+        baseDamage = Math.floor(baseDamage * metronomeMult);
         desc.attackerItem = attacker.item;
       }
       return baseDamage;
@@ -48066,7 +48063,7 @@ function lookup(kind, name) {
 }
 
 // src/server.ts
-var VERSION = true ? "0.2.7" : "dev";
+var VERSION = true ? "0.2.8" : "dev";
 var CALC_SOURCE = typeof define_CALC_SOURCE_default === "object" ? define_CALC_SOURCE_default : { commit: "dev", committedAt: "", subject: "" };
 var ok = (data) => ({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
 var fail = (err) => ({
